@@ -1,0 +1,7 @@
+streamlit
+pydantic>=2
+pandas
+pillow
+matplotlib
+python-dotenv
+pytest

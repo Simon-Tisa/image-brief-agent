@@ -1,0 +1,243 @@
+[
+  {
+    "raw_request": "生成一个医学影像论文概述图，简洁一点",
+    "expected_task_type": "academic_figure",
+    "expected_risk_level": "medium",
+    "notes": "说明了学术场景，但主体、结构和文字要求仍模糊"
+  },
+  {
+    "raw_request": "帮我画一个肿瘤分割模型的 graphical abstract",
+    "expected_task_type": "academic_figure",
+    "expected_risk_level": "medium",
+    "notes": "任务类型明确，但成功标准和版式不完整"
+  },
+  {
+    "raw_request": "做一个科研项目 overview 图，用于汇报，白底蓝色",
+    "expected_task_type": "academic_figure",
+    "expected_risk_level": "medium",
+    "notes": "用途和颜色明确，主体仍需要确认"
+  },
+  {
+    "raw_request": "帮我生成一个论文里的模型结构图，16:9，流程从数据到预测结果",
+    "expected_task_type": "academic_figure",
+    "expected_risk_level": "clear",
+    "notes": "学术图、比例和流程较清楚"
+  },
+  {
+    "raw_request": "医学影像 AI 诊断系统示意图，要专业，不要花哨",
+    "expected_task_type": "academic_figure",
+    "expected_risk_level": "medium",
+    "notes": "主体和禁忌项明确，但文字和版式缺失"
+  },
+  {
+    "raw_request": "给我的科研论文做一张干净的技术路线图",
+    "expected_task_type": "academic_figure",
+    "expected_risk_level": "medium",
+    "notes": "任务清楚但缺少具体模块"
+  },
+  {
+    "raw_request": "画一个多模态模型用于病理诊断的 overview，适合论文发表",
+    "expected_task_type": "academic_figure",
+    "expected_risk_level": "medium",
+    "notes": "场景和成功标准明确，版式需补充"
+  },
+  {
+    "raw_request": "帮我做一个学术风的 MRI 扫描流程图，包含采集、分割、报告生成",
+    "expected_task_type": "academic_figure",
+    "expected_risk_level": "clear",
+    "notes": "主体和必须元素较明确"
+  },
+  {
+    "raw_request": "帮我做一个高级感 AI 产品海报",
+    "expected_task_type": "poster",
+    "expected_risk_level": "high",
+    "notes": "典型模糊需求，只给了风格和大类"
+  },
+  {
+    "raw_request": "生成一张科技感发布会海报，标题是 Future Agent",
+    "expected_task_type": "poster",
+    "expected_risk_level": "medium",
+    "notes": "标题和风格明确，但主体和版式仍需确认"
+  },
+  {
+    "raw_request": "给数据智能平台做宣传海报，黑底，显得高端",
+    "expected_task_type": "poster",
+    "expected_risk_level": "medium",
+    "notes": "产品方向和颜色明确"
+  },
+  {
+    "raw_request": "做一个 SaaS 产品推广图，4:5，要有主视觉和标题区域",
+    "expected_task_type": "poster",
+    "expected_risk_level": "clear",
+    "notes": "比例与版式明确"
+  },
+  {
+    "raw_request": "帮我生成一个 AI Agent 活动海报，不要太赛博",
+    "expected_task_type": "poster",
+    "expected_risk_level": "medium",
+    "notes": "有禁忌项，但风格替代方向不明确"
+  },
+  {
+    "raw_request": "做一张企业级大模型解决方案宣传图，专业一点",
+    "expected_task_type": "poster",
+    "expected_risk_level": "medium",
+    "notes": "宣传场景明确，细节不足"
+  },
+  {
+    "raw_request": "帮我做一张白底极简苹果风 AI 工具海报",
+    "expected_task_type": "poster",
+    "expected_risk_level": "medium",
+    "notes": "风格清楚但文案与成功标准缺失"
+  },
+  {
+    "raw_request": "生成一个新品上线宣传 poster，主题是智能客服",
+    "expected_task_type": "poster",
+    "expected_risk_level": "medium",
+    "notes": "主题明确，版式和文字需确认"
+  },
+  {
+    "raw_request": "做一个小红书封面，主题是 AI 工具推荐",
+    "expected_task_type": "social_media_cover",
+    "expected_risk_level": "medium",
+    "notes": "平台和主题明确，但标题文案不完整"
+  },
+  {
+    "raw_request": "帮我做一张种草笔记封面，标题写 5 个效率神器",
+    "expected_task_type": "social_media_cover",
+    "expected_risk_level": "medium",
+    "notes": "标题明确，风格和视觉主体模糊"
+  },
+  {
+    "raw_request": "做个社媒封面，关于 AI 写作工具，干净醒目",
+    "expected_task_type": "social_media_cover",
+    "expected_risk_level": "medium",
+    "notes": "用途、主体和风格较清楚"
+  },
+  {
+    "raw_request": "小红书 AI 副业教程封面，要让人想点进去",
+    "expected_task_type": "social_media_cover",
+    "expected_risk_level": "medium",
+    "notes": "目标效果明确但版式和文字需确认"
+  },
+  {
+    "raw_request": "生成一个手机端可读的封面，主题是提示词技巧",
+    "expected_task_type": "social_media_cover",
+    "expected_risk_level": "medium",
+    "notes": "移动端可读要求明确"
+  },
+  {
+    "raw_request": "做一张 3:4 小红书封面，包含电脑、AI 图标和大标题",
+    "expected_task_type": "social_media_cover",
+    "expected_risk_level": "clear",
+    "notes": "比例和必须元素明确"
+  },
+  {
+    "raw_request": "帮我做社媒配图，内容是产品经理如何用 AI",
+    "expected_task_type": "social_media_cover",
+    "expected_risk_level": "medium",
+    "notes": "主题明确，视觉策略模糊"
+  },
+  {
+    "raw_request": "生成一个笔记封面，标题大一点，背景别太乱",
+    "expected_task_type": "social_media_cover",
+    "expected_risk_level": "medium",
+    "notes": "文字和禁忌项明确但主题缺失"
+  },
+  {
+    "raw_request": "画一个大模型 Agent 工作流图",
+    "expected_task_type": "workflow_diagram",
+    "expected_risk_level": "high",
+    "notes": "任务类型明确但步骤和元素缺失"
+  },
+  {
+    "raw_request": "帮我做一个数据标注平台的流程示意图",
+    "expected_task_type": "workflow_diagram",
+    "expected_risk_level": "medium",
+    "notes": "主体清楚，流程细节需确认"
+  },
+  {
+    "raw_request": "生成一个业务流程图，从用户上传到系统审核再到结果反馈",
+    "expected_task_type": "workflow_diagram",
+    "expected_risk_level": "clear",
+    "notes": "步骤较清晰"
+  },
+  {
+    "raw_request": "做一张 pipeline 图，展示 RAG 检索增强生成过程",
+    "expected_task_type": "workflow_diagram",
+    "expected_risk_level": "medium",
+    "notes": "主题和流程类型明确"
+  },
+  {
+    "raw_request": "帮我画一个 AI 客服系统架构图，16:9，左到右",
+    "expected_task_type": "workflow_diagram",
+    "expected_risk_level": "clear",
+    "notes": "任务、比例和版式明确"
+  },
+  {
+    "raw_request": "做个工作流图，说明用户需求如何变成 prompt",
+    "expected_task_type": "workflow_diagram",
+    "expected_risk_level": "medium",
+    "notes": "流程目标明确但节点缺失"
+  },
+  {
+    "raw_request": "帮我生成一个产品团队使用 AI 的步骤图",
+    "expected_task_type": "workflow_diagram",
+    "expected_risk_level": "medium",
+    "notes": "步骤图需求明确但元素不完整"
+  },
+  {
+    "raw_request": "画一个模型训练到上线的架构图，不要复杂背景",
+    "expected_task_type": "workflow_diagram",
+    "expected_risk_level": "medium",
+    "notes": "禁忌项明确，模块需补充"
+  },
+  {
+    "raw_request": "做一个 MRI 扫描仪图标，简单扁平风",
+    "expected_task_type": "icon_or_illustration",
+    "expected_risk_level": "medium",
+    "notes": "主体和风格明确"
+  },
+  {
+    "raw_request": "帮我画一个 AI 助手 icon，1:1，白底",
+    "expected_task_type": "icon_or_illustration",
+    "expected_risk_level": "medium",
+    "notes": "比例和颜色明确，仍需符号细节"
+  },
+  {
+    "raw_request": "生成一个数据安全 logo，别太复杂",
+    "expected_task_type": "icon_or_illustration",
+    "expected_risk_level": "medium",
+    "notes": "主题和禁忌项明确"
+  },
+  {
+    "raw_request": "做一个自动化流程的示意图图标",
+    "expected_task_type": "icon_or_illustration",
+    "expected_risk_level": "medium",
+    "notes": "图标语义明确但形状需要确认"
+  },
+  {
+    "raw_request": "帮我做一个数据分析 APP 展示图",
+    "expected_task_type": "product_mockup",
+    "expected_risk_level": "high",
+    "notes": "产品类型明确但界面内容和场景模糊"
+  },
+  {
+    "raw_request": "生成一个应用界面 mockup，展示 AI 写作助手",
+    "expected_task_type": "product_mockup",
+    "expected_risk_level": "medium",
+    "notes": "主体清楚，功能点需确认"
+  },
+  {
+    "raw_request": "做一张产品图，包含手机界面和三个功能亮点",
+    "expected_task_type": "product_mockup",
+    "expected_risk_level": "clear",
+    "notes": "版式和必须元素明确"
+  },
+  {
+    "raw_request": "帮我做一个数据看板产品 mockup，适合官网展示",
+    "expected_task_type": "product_mockup",
+    "expected_risk_level": "medium",
+    "notes": "用途和主体明确"
+  }
+]
+

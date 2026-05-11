@@ -1,0 +1,16 @@
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+.env
+.streamlit/
+
+assets/generated/*
+assets/uploads/*
+!assets/generated/.gitkeep
+!assets/uploads/.gitkeep
+
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
