@@ -1,3 +1,9 @@
+## 当前版本
+
+v0.1 Mock MVP
+
+当前版本已完成完整产品流程的 Mock 闭环，包括需求解析、模糊度评分、Image Brief 确认面板、Final Prompt 生成、Mock 图像生成、结果评测、失败归因和 Dashboard。后续版本将接入真实 LLM、生图 API 和多模态评测模型。
+
 # Image Brief Agent：AI 生图需求确认与 Prompt 策略工作台
 
 Image Brief Agent 是一个 Streamlit Web MVP，用于把 AI 生图产品中隐式的 Prompt Rewrite 过程显性化为可见、可编辑、可确认的 Image Brief，并在生成后完成评测、失败归因和二轮优化建议。
