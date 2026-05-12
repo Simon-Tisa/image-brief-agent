@@ -340,23 +340,6 @@ python -m pytest -q
 - Evaluator 评分范围与文字需求逻辑
 - Optimizer 失败标签触发逻辑
 
-## GitHub 上传注意
-
-上传前请确认：
-
-```bash
-git check-ignore -v .env
-git ls-files .env
-```
-
-`.env` 应该被忽略，且 `git ls-files .env` 没有任何输出。
-
-建议清空本地案例库：
-
-```powershell
-Set-Content -Path data\cases.json -Value "[]" -Encoding UTF8
-```
-
 ## License
 
 This repository is publicly visible for portfolio, demonstration, and review purposes only.
