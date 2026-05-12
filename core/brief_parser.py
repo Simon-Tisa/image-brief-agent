@@ -4,6 +4,13 @@ import re
 from copy import deepcopy
 from typing import Any
 
+from core.llm_client import (
+    DEFAULT_BRIEF_MODEL,
+    DEFAULT_OPENROUTER_BRIEF_MODEL,
+    get_model,
+    get_provider,
+    parse_structured_response,
+)
 from core.schema import FieldValue, ImageBrief, TASK_TYPES
 
 
@@ -368,8 +375,10 @@ def parse_raw_request_to_brief(raw_request: str, mode: str = "mock") -> ImageBri
     """
     if not raw_request or not raw_request.strip():
         raise ValueError("raw_request 不能为空")
+    if mode == "llm":
+        return parse_raw_request_to_brief_llm(raw_request)
     if mode != "mock":
-        raise NotImplementedError("LLM parsing is reserved for a future provider implementation.")
+        raise ValueError(f"不支持的需求解析模式：{mode}")
 
     raw_request = raw_request.strip()
     task_type = _detect_task_type(raw_request)
@@ -428,6 +437,106 @@ def parse_raw_request_to_brief(raw_request: str, mode: str = "mock") -> ImageBri
         inferred_fields.append("success_criteria")
     brief.inferred_fields = sorted(set(inferred_fields))
     return brief
+
+
+def parse_raw_request_to_brief_llm(raw_request: str) -> ImageBrief:
+    """Parse an Image Brief with a real LLM and Pydantic structured output."""
+    provider = get_provider("LLM_PROVIDER", "openai")
+    default_model = DEFAULT_OPENROUTER_BRIEF_MODEL if provider == "openrouter" else DEFAULT_BRIEF_MODEL
+    model = get_model("LLM_BRIEF_MODEL", default_model)
+    system_prompt = f"""
+You are the Image Brief Parser for a human-in-the-loop AI image generation product.
+Your job is to make the model's implicit prompt rewrite visible before image generation.
+
+Return a strict ImageBrief object. Requirements:
+- task_type must be one of: {", ".join(TASK_TYPES)}.
+- Use source="user" only when the raw request explicitly states that field.
+- Use source="inferred" or source="default" for system-completed fields.
+- Keep missing_fields limited to fields not explicitly specified by the user:
+  use_case, subject, style, layout, text_requirement, aspect_ratio,
+  must_have_elements, avoid_elements, success_criteria.
+- If text is not mentioned, text_requirement.value must be "未明确是否需要文字".
+- inferred_fields must list fields you completed from task defaults or reasoning.
+- Keep Chinese user-facing values when the original request is Chinese.
+- Do not add unsupported task types or extra fields.
+""".strip()
+    user_content = f"Raw image generation request:\n{raw_request.strip()}"
+    brief = parse_structured_response(
+        model=model,
+        response_model=ImageBrief,
+        system_prompt=system_prompt,
+        user_content=user_content,
+        provider=provider,
+    )
+    return complete_brief_with_defaults(raw_request, brief)
+
+
+def _is_blank_value(value: object) -> bool:
+    if value is None:
+        return True
+    if isinstance(value, str):
+        return not value.strip()
+    if isinstance(value, list):
+        return len(value) == 0
+    return False
+
+
+def complete_brief_with_defaults(raw_request: str, brief: ImageBrief) -> ImageBrief:
+    """Fill empty LLM-produced fields with the deterministic default brief.
+
+    LLMs sometimes correctly identify the user's explicit intent but leave
+    inferred fields blank. The confirmation UI should still show a complete
+    editable brief, while missing_fields records what the user did not specify.
+    """
+    fallback = parse_raw_request_to_brief(raw_request, mode="mock")
+    completed = brief.model_copy(deep=True)
+    inferred_fields = set(completed.inferred_fields)
+
+    for field_name in [
+        "use_case",
+        "target_audience",
+        "subject",
+        "style",
+        "tone",
+        "layout",
+        "color_preference",
+        "text_requirement",
+        "aspect_ratio",
+    ]:
+        current = getattr(completed, field_name)
+        fallback_value = getattr(fallback, field_name)
+        if _is_blank_value(current.value):
+            setattr(
+                completed,
+                field_name,
+                FieldValue(
+                    value=fallback_value.value,
+                    source="inferred",
+                    confidence=max(0.45, fallback_value.confidence),
+                    note="LLM 未返回该字段，系统按任务类型自动补全",
+                ),
+            )
+            inferred_fields.add(field_name)
+
+    if completed.task_type.value == "other" and fallback.task_type.value != "other":
+        completed.task_type = FieldValue(
+            value=fallback.task_type.value,
+            source="inferred",
+            confidence=fallback.task_type.confidence,
+            note="LLM 未识别明确任务类型，系统规则补全",
+        )
+        inferred_fields.add("task_type")
+
+    for list_field in ["must_have_elements", "avoid_elements", "success_criteria"]:
+        current_list = getattr(completed, list_field)
+        fallback_list = getattr(fallback, list_field)
+        if not current_list:
+            setattr(completed, list_field, list(fallback_list))
+            inferred_fields.add(list_field)
+
+    completed.missing_fields = sorted(set(completed.missing_fields) | set(fallback.missing_fields))
+    completed.inferred_fields = sorted(inferred_fields | set(fallback.inferred_fields))
+    return completed
 
 
 def build_llm_brief_parser_prompt(raw_request: str) -> str:

@@ -87,6 +87,10 @@ def cases_to_dataframe() -> pd.DataFrame:
                 "action": ambiguity.action if ambiguity else None,
                 "overall_score": evaluation.overall_score if evaluation else None,
                 "failure_tags": ", ".join(evaluation.failure_tags) if evaluation else "",
+                "parse_mode": case.workflow_modes.parse_mode,
+                "prompt_mode": case.workflow_modes.prompt_mode,
+                "image_mode": case.workflow_modes.image_mode,
+                "eval_mode": case.workflow_modes.eval_mode,
                 "created_at": case.created_at,
                 "updated_at": case.updated_at,
             }
@@ -102,8 +106,11 @@ def cases_to_dataframe() -> pd.DataFrame:
             "action",
             "overall_score",
             "failure_tags",
+            "parse_mode",
+            "prompt_mode",
+            "image_mode",
+            "eval_mode",
             "created_at",
             "updated_at",
         ],
     )
-

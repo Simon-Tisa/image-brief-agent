@@ -25,3 +25,9 @@ def test_workflow_prompt_contains_diagram_terms() -> None:
     assert "arrows" in prompt
     assert "modular blocks" in prompt
 
+
+def test_final_prompt_does_not_append_template_tail_lines() -> None:
+    prompt = _final_prompt("做一个 MRI 扫描仪图标，简单扁平风，不需要文字")
+    assert "Quality requirements:" not in prompt
+    assert "Keep the silhouette clear" not in prompt
+    assert "Do not add text unless it is explicitly required." in prompt

@@ -43,3 +43,19 @@ def test_text_requirement_without_readable_triggers_tag() -> None:
     result = evaluate_result(brief, final_prompt, image)
     assert "low_readability" in result.failure_tags or "text_error_risk" in result.failure_tags
 
+
+def test_no_text_requirement_does_not_penalize_text_readability() -> None:
+    brief = _brief_with_text()
+    brief.text_requirement = FieldValue(value="不需要文字", source="user", confidence=0.9)
+    final_prompt = FinalPrompt(
+        final_prompt=(
+            "Create a flat vector icon. Main subject: AI writing tool. "
+            "premium technology aesthetic. Do not add text unless it is explicitly required."
+        ),
+        negative_prompt="text, cluttered",
+    )
+    image = ImageResult(prompt_used=final_prompt.final_prompt, mode="mock")
+    result = evaluate_result(brief, final_prompt, image)
+    assert result.dimension_scores.text_readability == 5.0
+    assert "low_readability" not in result.failure_tags
+    assert "text_error_risk" not in result.failure_tags

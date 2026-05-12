@@ -59,7 +59,10 @@ with right:
 st.divider()
 
 st.markdown("### 页面导航")
-col1, col2, col3, col4, col5 = st.columns(5)
+col0, col1, col2, col3, col4, col5 = st.columns(6)
+with col0:
+    st.markdown("**0. User Flow**")
+    st.caption("普通用户入口：单页完成确认、生成、评估和二轮优化")
 with col1:
     st.markdown("**1. Create Brief**")
     st.caption("输入需求，生成 Brief 与模糊度评分")

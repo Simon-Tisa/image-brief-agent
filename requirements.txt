@@ -5,3 +5,4 @@ pillow
 matplotlib
 python-dotenv
 pytest
+openai>=2.0.0

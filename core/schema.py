@@ -151,6 +151,13 @@ class EvaluationResult(BaseModel):
     created_at: str = Field(default_factory=now_iso)
 
 
+class WorkflowModes(BaseModel):
+    parse_mode: Literal["mock", "llm"] = "mock"
+    prompt_mode: Literal["mock", "llm"] = "mock"
+    image_mode: Literal["mock", "api"] = "mock"
+    eval_mode: Literal["mock", "llm"] = "mock"
+
+
 class CaseRecord(BaseModel):
     case_id: str = Field(default_factory=lambda: new_id("case"))
     raw_request: str = ""
@@ -161,6 +168,7 @@ class CaseRecord(BaseModel):
     final_prompt: FinalPrompt | None = None
     image_result: ImageResult | None = None
     evaluation_result: EvaluationResult | None = None
+    workflow_modes: WorkflowModes = Field(default_factory=WorkflowModes)
     user_rating: int | None = Field(default=None, ge=1, le=5)
     user_comment: str | None = None
     created_at: str = Field(default_factory=now_iso)
@@ -179,4 +187,3 @@ def create_empty_case(raw_request: str) -> CaseRecord:
         created_at=timestamp,
         updated_at=timestamp,
     )
-

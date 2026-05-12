@@ -1,11 +1,20 @@
 from __future__ import annotations
 
 import textwrap
+import re
 from pathlib import Path
 from typing import BinaryIO
 
 from PIL import Image, ImageDraw, ImageFont, UnidentifiedImageError
 
+from core.llm_client import (
+    DEFAULT_OPENROUTER_IMAGE_MODEL,
+    get_api_client,
+    get_image_generation_settings,
+    get_model,
+    get_provider,
+    save_base64_image,
+)
 from core.schema import ImageResult, new_id
 
 
@@ -142,7 +151,131 @@ def save_uploaded_image(uploaded_file: BinaryIO, prompt_used: str = "") -> Image
 
 
 def generate_image_api(prompt: str) -> ImageResult:
-    raise NotImplementedError("需要配置真实图像生成 API 后才能使用 api 模式")
+    """Generate a real image through the configured image provider."""
+    if not prompt or not prompt.strip():
+        raise ValueError("prompt 不能为空")
+    provider = get_provider("IMAGE_PROVIDER", "openai")
+    if provider == "openrouter":
+        return generate_image_openrouter(prompt)
+    if provider != "openai":
+        raise ValueError(f"不支持的图像生成 provider：{provider}")
+
+    _ensure_dirs()
+
+    model, size, quality = get_image_generation_settings()
+    client = get_api_client("openai")
+    image_id = new_id("img_api")
+    output_path = GENERATED_DIR / f"{image_id}.png"
+
+    response = client.images.generate(
+        model=model,
+        prompt=prompt,
+        size=size,
+        quality=quality,
+    )
+    first_image = response.data[0]
+    image_b64 = getattr(first_image, "b64_json", None)
+    image_url = getattr(first_image, "url", None)
+    if image_b64:
+        save_base64_image(image_b64, output_path)
+        image_path = str(output_path)
+    else:
+        image_path = None
+    if not image_path and not image_url:
+        raise RuntimeError("图像生成 API 未返回图片内容。")
+
+    return ImageResult(
+        image_id=image_id,
+        image_path=image_path,
+        image_url=image_url,
+        prompt_used=prompt,
+        mode="api",
+    )
+
+
+def _get_nested_value(obj: object, *keys: str) -> object | None:
+    current = obj
+    for key in keys:
+        if current is None:
+            return None
+        if isinstance(current, dict):
+            current = current.get(key)
+        else:
+            current = getattr(current, key, None)
+    return current
+
+
+def _extract_image_url_from_openrouter_message(message: object) -> str | None:
+    images = getattr(message, "images", None)
+    if not images and isinstance(message, dict):
+        images = message.get("images")
+    if images:
+        first = images[0]
+        value = _get_nested_value(first, "image_url", "url")
+        if isinstance(value, str) and value:
+            return value
+
+    content = getattr(message, "content", None)
+    if isinstance(content, str):
+        match = re.search(r"(data:image/[^;\s]+;base64,[A-Za-z0-9+/=]+)", content)
+        if match:
+            return match.group(1)
+        match = re.search(r"https?://\S+", content)
+        if match:
+            return match.group(0).rstrip(")")
+    return None
+
+
+def _openrouter_image_modalities(model: str) -> list[str]:
+    image_only_markers = ["seedream", "flux", "image", "wan"]
+    normalized = model.lower()
+    if any(marker in normalized for marker in image_only_markers):
+        return ["image"]
+    return ["image", "text"]
+
+
+def generate_image_openrouter(prompt: str) -> ImageResult:
+    """Generate an image through OpenRouter image-capable chat models."""
+    _ensure_dirs()
+    client = get_api_client("openrouter")
+    model = get_model("IMAGE_MODEL", DEFAULT_OPENROUTER_IMAGE_MODEL)
+    image_id = new_id("img_or")
+    output_path = GENERATED_DIR / f"{image_id}.png"
+
+    response = client.chat.completions.create(
+        model=model,
+        messages=[
+            {
+                "role": "user",
+                "content": (
+                    "Generate one image for this image-generation prompt. "
+                    "Return the image output, not just a text description.\n\n"
+                    f"{prompt}"
+                ),
+            }
+        ],
+        extra_body={"modalities": _openrouter_image_modalities(model)},
+    )
+    message = response.choices[0].message
+    image_url = _extract_image_url_from_openrouter_message(message)
+    image_path = None
+    if image_url and image_url.startswith("data:image/"):
+        image_b64 = image_url.split(",", 1)[1]
+        save_base64_image(image_b64, output_path)
+        image_path = str(output_path)
+        image_url = None
+    if not image_path and not image_url:
+        raise RuntimeError(
+            "OpenRouter 图像模型未返回图片。请确认 IMAGE_MODEL 支持 image output，例如 google/gemini-2.5-flash-image。"
+        )
+
+    return ImageResult(
+        image_id=image_id,
+        image_path=image_path,
+        image_url=image_url,
+        prompt_used=prompt,
+        mode="api",
+    )
 
 
 def generate_image(prompt: str, mode: str = "mock") -> ImageResult:
@@ -153,4 +286,3 @@ def generate_image(prompt: str, mode: str = "mock") -> ImageResult:
     if mode == "api":
         return generate_image_api(prompt)
     raise ValueError(f"不支持的图像生成模式：{mode}")
-

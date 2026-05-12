@@ -9,6 +9,12 @@ from core.storage import load_cases, update_case
 from utils.ui_utils import case_label, render_brief_summary, render_flow_caption, score_badge, show_json_expander
 
 
+def _text_score_label(case) -> str:
+    value = str(case.confirmed_brief.text_requirement.value or "").lower()
+    no_text_markers = ["不需要文字", "不要文字", "无文字", "no text", "without text"]
+    return "文本适配（无文字）" if any(marker in value for marker in no_text_markers) else "文字可读"
+
+
 st.set_page_config(page_title="Evaluate Result", layout="wide")
 st.title("Evaluate Result｜结果评测与失败归因")
 render_flow_caption()
@@ -23,6 +29,13 @@ if not eligible_cases:
 labels = [case_label(case) for case in eligible_cases]
 selected_label = st.selectbox("选择案例", labels)
 case = eligible_cases[labels.index(selected_label)]
+modes = case.workflow_modes
+st.caption(
+    "当前案例工作流模式："
+    f"需求解析={modes.parse_mode}，Prompt 规划={modes.prompt_mode}，"
+    f"图像生成={modes.image_mode}，评测={modes.eval_mode}。"
+    "如需更换模式，请在 Create Brief 页面新建案例。"
+)
 
 left, right = st.columns([1, 1], gap="large")
 with left:
@@ -33,20 +46,24 @@ with left:
 with right:
     st.subheader("Final Prompt")
     st.code(case.final_prompt.final_prompt)
-    if case.image_result and case.image_result.image_path:
-        st.image(case.image_result.image_path, caption=f"{case.image_result.mode}｜{case.image_result.image_id}", use_container_width=True)
+    if case.image_result and (case.image_result.image_path or case.image_result.image_url):
+        st.image(
+            case.image_result.image_path or case.image_result.image_url,
+            caption=f"{case.image_result.mode}｜{case.image_result.image_id}",
+            use_container_width=True,
+        )
     else:
         st.info("当前案例还没有图像结果，可 Mock 生成或上传图片作为评测对象。")
 
 if not case.image_result:
     gen_col, upload_col = st.columns(2, gap="large")
     with gen_col:
-        if st.button("Mock 生成图像", use_container_width=True):
+        if st.button("生成图像", use_container_width=True):
             try:
-                case.image_result = generate_image(case.final_prompt.final_prompt, mode="mock")
+                case.image_result = generate_image(case.final_prompt.final_prompt, mode=modes.image_mode)
                 update_case(case)
-                st.success("Mock 图像已生成。")
-                st.image(case.image_result.image_path, use_container_width=True)
+                st.success(f"{modes.image_mode} 图像已生成。")
+                st.image(case.image_result.image_path or case.image_result.image_url, use_container_width=True)
             except Exception as exc:
                 st.error(f"Mock 生成失败：{exc}")
     with upload_col:
@@ -69,7 +86,7 @@ if st.button("评测生成结果", type="primary", use_container_width=True):
         if not case.image_result:
             st.error("请先生成或上传图像。")
         else:
-            result = evaluate_result(case.confirmed_brief, case.final_prompt, case.image_result)
+            result = evaluate_result(case.confirmed_brief, case.final_prompt, case.image_result, mode=modes.eval_mode)
             st.session_state[eval_key] = result
             st.success("评测完成。")
     except Exception as exc:
@@ -85,7 +102,7 @@ if evaluation:
     c4.metric("风格匹配", evaluation.dimension_scores.style_match)
     c5, c6, c7 = st.columns(3)
     c5.metric("构图清晰", evaluation.dimension_scores.composition_clarity)
-    c6.metric("文字可读", evaluation.dimension_scores.text_readability)
+    c6.metric(_text_score_label(case), evaluation.dimension_scores.text_readability)
     c7.metric("实用性", evaluation.dimension_scores.practical_usability)
 
     st.markdown("**Failure Tags**")

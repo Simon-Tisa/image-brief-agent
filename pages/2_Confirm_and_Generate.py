@@ -3,7 +3,7 @@ from __future__ import annotations
 import streamlit as st
 
 from core.ambiguity_scorer import score_ambiguity
-from core.brief_parser import parse_raw_request_to_brief
+from core.brief_parser import complete_brief_with_defaults, parse_raw_request_to_brief
 from core.evaluator import evaluate_result
 from core.image_generator import generate_image
 from core.optimizer import optimize_prompt
@@ -65,6 +65,15 @@ if not cases:
     st.stop()
 
 case = _select_case(cases)
+modes = case.workflow_modes
+
+st.divider()
+st.caption(
+    "当前案例工作流模式："
+    f"需求解析={modes.parse_mode}，Prompt 规划={modes.prompt_mode}，"
+    f"图像生成={modes.image_mode}，评测={modes.eval_mode}。"
+    "如需更换模式，请在 Create Brief 页面新建案例。"
+)
 
 st.divider()
 top_left, top_right = st.columns([1, 1], gap="large")
@@ -85,6 +94,12 @@ brief = case.confirmed_brief or case.image_brief
 if not brief:
     st.warning("该案例尚无 Image Brief，可使用下方一键闭环先执行解析。")
 else:
+    completed_brief = complete_brief_with_defaults(case.raw_request, brief)
+    if case.confirmed_brief:
+        case.confirmed_brief = completed_brief
+    else:
+        case.image_brief = completed_brief
+    brief = completed_brief
     st.subheader("可编辑 Image Brief")
     with st.form(key=f"confirm_form_{case.case_id}"):
         col1, col2 = st.columns(2, gap="large")
@@ -128,7 +143,7 @@ else:
             )
             confirmed_brief.missing_fields = _build_missing(confirmed_brief)
             draft_prompt = generate_draft_prompt(case.raw_request, confirmed_brief)
-            final_prompt = generate_final_prompt(confirmed_brief, draft_prompt)
+            final_prompt = generate_final_prompt(confirmed_brief, draft_prompt, mode=modes.prompt_mode)
             case.confirmed_brief = confirmed_brief
             case.draft_prompt = draft_prompt
             case.final_prompt = final_prompt
@@ -152,18 +167,21 @@ if case.final_prompt:
     for change in case.final_prompt.changes_from_draft:
         st.markdown(f"- {change}")
 
-    if st.button("Mock 生成图像", use_container_width=True):
+    if st.button("生成图像", use_container_width=True):
         try:
-            image_result = generate_image(case.final_prompt.final_prompt, mode="mock")
+            image_result = generate_image(case.final_prompt.final_prompt, mode=modes.image_mode)
             case.image_result = image_result
             update_case(case)
-            st.success("Mock 图像已生成并保存。")
-            st.image(image_result.image_path, caption=image_result.image_id, use_container_width=True)
+            st.success(f"{modes.image_mode} 图像已生成并保存。")
         except Exception as exc:
             st.error(f"图像生成失败：{exc}")
 
-if case.image_result and case.image_result.image_path:
-    st.image(case.image_result.image_path, caption=f"当前图像：{case.image_result.image_id}", use_container_width=True)
+if case.image_result and (case.image_result.image_path or case.image_result.image_url):
+    st.image(
+        case.image_result.image_path or case.image_result.image_url,
+        caption=f"当前图像：{case.image_result.image_id}",
+        use_container_width=True,
+    )
 
 st.divider()
 st.subheader("一键运行 MVP 闭环")
@@ -172,7 +190,7 @@ if st.button("一键运行 MVP 闭环", use_container_width=True):
     status_lines: list[str] = []
     try:
         if not case.image_brief:
-            case.image_brief = parse_raw_request_to_brief(case.raw_request)
+            case.image_brief = parse_raw_request_to_brief(case.raw_request, mode=modes.parse_mode)
             status_lines.append("需求解析完成")
         else:
             status_lines.append("需求解析完成：使用已有 Image Brief")
@@ -193,13 +211,16 @@ if st.button("一键运行 MVP 闭环", use_container_width=True):
                 status_lines.append("Brief 确认完成：使用当前 Brief")
 
             case.draft_prompt = generate_draft_prompt(case.raw_request, case.confirmed_brief)
-            case.final_prompt = generate_final_prompt(case.confirmed_brief, case.draft_prompt)
+            case.final_prompt = generate_final_prompt(case.confirmed_brief, case.draft_prompt, mode=modes.prompt_mode)
             status_lines.append("Final Prompt 生成完成")
 
-            case.image_result = generate_image(case.final_prompt.final_prompt, mode="mock")
-            status_lines.append("图像生成完成")
+            if case.image_result:
+                status_lines.append("图像生成完成：复用已有图像，未重复调用生成 API")
+            else:
+                case.image_result = generate_image(case.final_prompt.final_prompt, mode=modes.image_mode)
+                status_lines.append("图像生成完成")
 
-            case.evaluation_result = evaluate_result(case.confirmed_brief, case.final_prompt, case.image_result)
+            case.evaluation_result = evaluate_result(case.confirmed_brief, case.final_prompt, case.image_result, mode=modes.eval_mode)
             status_lines.append("评测完成")
 
             optimized = optimize_prompt(case.confirmed_brief, case.final_prompt, case.evaluation_result)

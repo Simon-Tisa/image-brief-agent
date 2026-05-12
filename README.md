@@ -22,6 +22,7 @@ Image Brief Agent 是一个 Streamlit Web MVP，用于把 AI 生图产品中隐�
 
 ## 功能模块
 
+- 用户专用单页生图流程
 - 需求解析
 - 需求模糊度评分
 - Image Brief 确认面板
@@ -45,6 +46,75 @@ streamlit run app.py
 ```
 
 默认使用 Mock 模式，不需要任何 API Key。后续可在 `.env` 中配置真实 LLM、生图 API 和多模态评测 API。
+
+## 页面入口
+
+- `User Flow`：普通用户入口，单页完成“输入需求 → 确认 Brief → 生成图片 → 评估结果 → 二轮优化 → 再生成”。
+- `Create Brief / Confirm Brief / Evaluate Result`：工作台入口，用于拆解查看每一步。
+- `Case Library / Dashboard`：案例管理、报告导出和产品洞察。
+
+普通体验优先使用 `User Flow`。工作台页面更适合调试、面试展示和产品分析。
+
+## 接入真实模型 API
+
+项目已经预留并实现了四类真实 API 接入口，Mock 模式仍然保留。当前支持 OpenAI API 和 OpenRouter。要启用真实模型，请先复制环境变量文件：
+
+```bash
+copy .env.example .env
+```
+
+### OpenRouter 配置
+
+```env
+LLM_PROVIDER=openrouter
+IMAGE_PROVIDER=openrouter
+EVALUATOR_PROVIDER=openrouter
+OPENROUTER_API_KEY=你的 OpenRouter API Key
+OPENROUTER_BASE_URL=https://openrouter.ai/api/v1
+OPENROUTER_HTTP_REFERER=http://localhost:8501
+OPENROUTER_APP_TITLE=Image Brief Agent
+
+LLM_BRIEF_MODEL=openai/gpt-4o-mini
+LLM_PROMPT_MODEL=anthropic/claude-sonnet-4.5
+EVALUATOR_MODEL=google/gemini-2.5-pro
+IMAGE_MODEL=google/gemini-2.5-flash-image
+IMAGE_SIZE=1024x1024
+IMAGE_QUALITY=medium
+```
+
+OpenRouter 推荐模型配置：
+
+| 任务 | 默认推荐 | 选择理由 | 可升级选项 |
+| --- | --- | --- | --- |
+| LLM Brief Parser | `openai/gpt-4o-mini` | 需求解析是分类、抽取和结构化输出任务，成本敏感，适合轻量模型 | 更便宜可试 `google/gemini-2.5-flash` |
+| LLM Prompt Planner | `anthropic/claude-sonnet-4.5` | Prompt 策略需要较强指令遵循和英文表达 | 成本敏感可试 `openai/gpt-4o-mini` |
+| 多模态评测 | `google/gemini-2.5-pro` | 需要读取图片、对齐 Brief、输出结构化评分 | 成本敏感可试 `google/gemini-2.5-flash` |
+| 真实生图 API | `google/gemini-2.5-flash-image` | OpenRouter 上的 image output 模型，适合 Demo 生图 | 可切换到其他支持 image output 的 OpenRouter 模型 |
+
+如果某个 OpenRouter 模型提示不支持 `response_format`、`json_schema` 或 `image output`，请在 `.env` 中更换为支持该能力的模型。
+
+### OpenAI 配置
+
+```env
+LLM_PROVIDER=openai
+IMAGE_PROVIDER=openai
+EVALUATOR_PROVIDER=openai
+OPENAI_API_KEY=你的 OpenAI API Key
+
+LLM_BRIEF_MODEL=gpt-5.4-nano
+LLM_PROMPT_MODEL=gpt-5.4-mini
+EVALUATOR_MODEL=gpt-5.4-mini
+IMAGE_MODEL=gpt-image-2
+```
+
+页面中的模式选择集中在 Create Brief：
+
+- `需求解析模式`：`mock` 或 `llm`
+- `Prompt 规划模式`：`mock` 或 `llm`
+- `图像生成模式`：`mock` 或 `api`
+- `评测模式`：`mock` 或 `llm`
+
+模式会保存到案例中，后续 Confirm Brief 和 Evaluate Result 页面只读取当前案例的模式，不再重复选择。没有配置 API Key 时，请选择 `mock` 模式，项目仍可完整运行。
 
 ## 项目目录结构
 
@@ -70,6 +140,7 @@ image_brief_agent/
 │   ├── sample_requests.json
 │   └── prompt_templates.json
 ├── pages/
+│   ├── 0_User_Flow.py
 │   ├── 1_Create_Brief.py
 │   ├── 2_Confirm_and_Generate.py
 │   ├── 3_Evaluate_Result.py
@@ -162,4 +233,3 @@ image_brief_agent/
 · 设计需求模糊度评分机制，根据缺失字段判断是否直接生成、建议确认或强制确认，平衡用户操作成本与生成失败风险；
 
 · 搭建“需求解析—用户确认—Final Prompt 生成—图像生成—结果评测—失败归因—二轮优化建议”的轻量 Agentic Workflow MVP。
-

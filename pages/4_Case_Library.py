@@ -30,6 +30,10 @@ st.dataframe(
             "action",
             "overall_score",
             "failure_tags",
+            "parse_mode",
+            "prompt_mode",
+            "image_mode",
+            "eval_mode",
             "created_at",
             "updated_at",
         ]

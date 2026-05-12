@@ -84,6 +84,12 @@ def generate_case_report(case: CaseRecord) -> str:
         "## 原始用户需求",
         case.raw_request or "暂无",
         "",
+        "## 工作流模式",
+        f"- 需求解析：{case.workflow_modes.parse_mode}",
+        f"- Prompt 规划：{case.workflow_modes.prompt_mode}",
+        f"- 图像生成：{case.workflow_modes.image_mode}",
+        f"- 结果评测：{case.workflow_modes.eval_mode}",
+        "",
         "## 需求模糊度评分",
         *ambiguity_lines,
         "",
@@ -115,4 +121,3 @@ def generate_case_report(case: CaseRecord) -> str:
         "",
     ]
     return "\n".join(report)
-

@@ -3,6 +3,13 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any
 
+from core.llm_client import (
+    DEFAULT_OPENROUTER_PROMPT_MODEL,
+    DEFAULT_PROMPT_MODEL,
+    get_model,
+    get_provider,
+    parse_structured_response,
+)
 from core.schema import DraftPrompt, FinalPrompt, ImageBrief
 from utils.json_utils import safe_load_json
 
@@ -111,6 +118,14 @@ def _list_text(items: list[str], fallback: str = "none") -> str:
     return ", ".join(item for item in items if item) if items else fallback
 
 
+def _requires_text(brief: ImageBrief) -> bool:
+    value = _value(brief.text_requirement.value, "").lower()
+    if not value or "未明确" in value:
+        return False
+    no_text_markers = ["不需要文字", "不要文字", "无文字", "no text", "without text", "do not add text"]
+    return not any(marker.lower() in value for marker in no_text_markers)
+
+
 def _negative_prompt(avoid_elements: list[str], template: dict[str, Any] | None = None) -> str:
     template_avoid = template.get("avoid_keywords", []) if template else []
     parts = [*avoid_elements, *template_avoid, *UNIFIED_NEGATIVE_KEYWORDS]
@@ -182,8 +197,21 @@ def generate_draft_prompt(raw_request: str, brief: ImageBrief) -> DraftPrompt:
 def generate_final_prompt(
     confirmed_brief: ImageBrief,
     draft_prompt: DraftPrompt | None = None,
+    mode: str = "mock",
 ) -> FinalPrompt:
     """Generate a model-ready English final prompt from the confirmed brief."""
+    if mode == "llm":
+        try:
+            return generate_final_prompt_llm(confirmed_brief, draft_prompt)
+        except Exception as exc:
+            fallback = generate_final_prompt(confirmed_brief, draft_prompt, mode="mock")
+            fallback.changes_from_draft.append(
+                f"LLM Prompt Planner failed and fell back to the local rule template: {exc}"
+            )
+            return fallback
+    if mode not in {"mock", "rule"}:
+        raise ValueError(f"不支持的 Prompt 规划模式：{mode}")
+
     templates = _load_templates()
     task_type = _value(confirmed_brief.task_type.value, "other")
     template = templates.get(task_type, templates["other"])
@@ -201,13 +229,15 @@ def generate_final_prompt(
         f"Color preference: {_value(confirmed_brief.color_preference.value)}.",
         (
             f"Text requirements: {_value(confirmed_brief.text_requirement.value)}. "
-            "Use readable labels, legible text, clear typography, and avoid tiny or distorted text."
+            + (
+                "Use readable labels, legible text, clear typography, and avoid tiny or distorted text."
+                if _requires_text(confirmed_brief)
+                else "Do not add text unless it is explicitly required."
+            )
         ),
         f"Aspect ratio: {aspect_ratio}.",
         f"Must-have elements: {_list_text(confirmed_brief.must_have_elements)}.",
         f"Success criteria: {_list_text(confirmed_brief.success_criteria)}.",
-        f"Quality requirements: {', '.join(template.get('quality_keywords', []))}.",
-        template["prompt_suffix"],
     ]
 
     changes: list[str]
@@ -245,3 +275,46 @@ def generate_final_prompt(
         changes_from_draft=changes,
     )
 
+
+def generate_final_prompt_llm(
+    confirmed_brief: ImageBrief,
+    draft_prompt: DraftPrompt | None = None,
+) -> FinalPrompt:
+    """Generate the final image prompt with an LLM, constrained by the confirmed brief."""
+    provider = get_provider("LLM_PROVIDER", "openai")
+    default_model = DEFAULT_OPENROUTER_PROMPT_MODEL if provider == "openrouter" else DEFAULT_PROMPT_MODEL
+    model = get_model("LLM_PROMPT_MODEL", default_model)
+    task_type = _value(confirmed_brief.task_type.value, "other")
+    template = _load_templates().get(task_type, DEFAULT_TEMPLATES["other"])
+    system_prompt = """
+You are the Prompt Strategy Planner for an AI image generation product.
+You must convert a confirmed Image Brief into a generation-ready English prompt.
+
+Critical constraints:
+- Only use information present in the confirmed Image Brief and the task template.
+- Do not invent new subjects, scenes, brands, claims, text, target audience, or style directions.
+- Preserve the human-in-the-loop contract: the user's confirmed brief is the source of truth.
+- The final_prompt must be in English and structured for image generation.
+- The negative_prompt must include user avoid_elements plus quality-control constraints.
+- changes_from_draft must explain concrete changes in English or Chinese.
+- based_on_confirmed_brief must be true.
+""".strip()
+    user_content = (
+        "Confirmed Image Brief JSON:\n"
+        f"{confirmed_brief.model_dump_json(indent=2)}\n\n"
+        "Task-specific template JSON:\n"
+        f"{template}\n\n"
+        "Draft Prompt:\n"
+        f"{draft_prompt.draft_prompt if draft_prompt else 'No draft prompt provided.'}"
+    )
+    final_prompt = parse_structured_response(
+        model=model,
+        response_model=FinalPrompt,
+        system_prompt=system_prompt,
+        user_content=user_content,
+        provider=provider,
+    )
+    final_prompt.based_on_confirmed_brief = True
+    if not final_prompt.changes_from_draft:
+        final_prompt.changes_from_draft = ["Generated by LLM from confirmed Image Brief."]
+    return final_prompt
