@@ -357,6 +357,12 @@ git ls-files .env
 Set-Content -Path data\cases.json -Value "[]" -Encoding UTF8
 ```
 
+## License
+
+This repository is publicly visible for portfolio, demonstration, and review purposes only.
+
+All rights reserved. No permission is granted to use, copy, modify, distribute, sublicense, publish, sell, commercialize, or create derivative works from this project without explicit written permission from the author.
+
 ## 项目差异化
 
 这不是一个普通 Prompt 优化器，而是一个生成前确认与生成后评测闭环：
