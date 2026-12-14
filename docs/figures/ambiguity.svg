@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="316" viewBox="0 0 1080 316" role="img" aria-labelledby="title desc">
+  <title id="title">Three versions of one medical figure request</title>
+  <desc id="desc">The original request scores 75. Specifying a 4:3 ratio removes 10 points. Naming the required images and labels removes another 30. The scorer recommends generation at 35.</desc>
+  <defs>
+    <linearGradient id="navy" x2="1" y2=".65">
+      <stop stop-color="#0a1931"/><stop offset="1" stop-color="#153353"/>
+    </linearGradient>
+  </defs>
+  <rect width="1080" height="316" rx="20" fill="url(#navy)"/>
+  <g font-family="Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif" fill="#f5f9ff">
+    <g font-size="17" font-weight="600" letter-spacing="2" fill="#97c3de">
+      <text x="36" y="46">REQUEST</text>
+      <text x="320" y="46">AMBIGUITY SCORE</text>
+      <text x="807" y="46">RECOMMENDATION</text>
+    </g>
+    <path d="M36 66H1044" stroke="#345472" stroke-width="1.5"/>
+    <g stroke="#36536e" stroke-width="12" stroke-linecap="round">
+      <path d="M320 111H730M320 177H730M320 243H730"/>
+      <path d="M320 111H627.5" stroke="#ff9c83"/>
+      <path d="M320 177H586.5" stroke="#ffcf89"/>
+      <path d="M320 243H463.5" stroke="#78e7d3"/>
+    </g>
+    <path d="M484 82V265M607 82V265" stroke="#e1efff" stroke-opacity=".58" stroke-dasharray="3 5" stroke-width="1.5"/>
+    <g font-size="22">
+      <text x="36" y="119">Original request</text>
+      <text x="36" y="185">+ 4:3 aspect ratio</text>
+      <text x="36" y="251">+ Images and labels</text>
+      <text x="807" y="119">Require approval</text>
+      <text x="807" y="185">Suggest review</text>
+      <text x="807" y="251">Ready to generate</text>
+    </g>
+    <g font-size="25" font-weight="700" text-anchor="end">
+      <text x="785" y="119" fill="#ff9c83">75</text>
+      <text x="785" y="185" fill="#ffcf89">65</text>
+      <text x="785" y="251" fill="#78e7d3">35</text>
+    </g>
+    <g font-size="18" fill="#bbcfe4" text-anchor="middle">
+      <text x="320" y="289">0</text><text x="484" y="289">40</text>
+      <text x="607" y="289">70</text><text x="730" y="289">100</text>
+    </g>
+  </g>
+</svg>

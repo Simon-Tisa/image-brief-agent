@@ -24,6 +24,35 @@ The [first sample request](data/sample_requests.json#L1-L6) asks for a simple ov
 
 The prompt planner carries those choices into generation. A reviewer can inspect the prompt, evaluate the image, then decide whether to run a second pass. [See the actual prompt and reproduce the example →](docs/medical-figure.md)
 
+<details>
+<summary>What makes the agent pause? Follow the score from 75 to 65 to 35.</summary>
+
+![The original request requires approval at 75. Specifying 4:3 lowers the score to 65. Naming the three images and their labels lowers it to 35.](docs/figures/ambiguity.svg)
+
+Here I change the wording **before** the reviewer opens the brief. The 4:3 ratio resolves one missing field worth 10 points. Naming the required images and their labels resolves two more worth 15 points each. At 35, the scorer recommends generation even though the panel order is still open. A reviewer can still choose the left-to-right layout above.
+
+Try it from the repository root after installing the dependencies. The local rules score missing information in this example. No model runs, and the score says nothing about image quality.
+
+```python
+from core.ambiguity_scorer import score_ambiguity
+from core.brief_parser import parse_raw_request_to_brief
+
+request = "生成一个医学影像论文概述图，简洁一点"
+for edit in ("", "，比例 4:3", "，文案为 Fundus、Mask、Overlay，包含眼底图、血管掩膜、叠加图"):
+    request += edit
+    brief = parse_raw_request_to_brief(request, mode="mock")
+    result = score_ambiguity(brief)
+    print(result.score, result.action)
+```
+
+```text
+75 must_confirm
+65 suggest_confirm
+35 direct_generate
+```
+
+</details>
+
 ## How it works
 
 ```mermaid
