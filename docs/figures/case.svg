@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="304" viewBox="0 0 1200 304" role="img" aria-labelledby="title desc">
+<title id="title">From a request to a reviewed image brief</title>
+<desc id="desc">The local parser rates the sample request 75 out of 100 for ambiguity. The reviewer asks for three diagrams of the same retinal vessels. These are schematic illustrations.</desc>
+<defs>
+<linearGradient id="bg" x2="1" y2="0.65"><stop stop-color="#0a1931"/><stop offset="1" stop-color="#153353"/></linearGradient>
+<radialGradient id="retina" cx=".34" cy=".42" r=".65"><stop stop-color="#ffbd72"/><stop offset=".6" stop-color="#dd6645"/><stop offset="1" stop-color="#8e3234"/></radialGradient>
+<clipPath id="disk"><circle r="56"/></clipPath>
+<pattern id="dots" width="19" height="19" patternUnits="userSpaceOnUse"><circle cx="4" cy="4" r="1" fill="#96d8fa" opacity=".16"/></pattern>
+</defs>
+<rect width="1200" height="304" rx="21" fill="url(#bg)"/>
+<g font-family="Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif">
+<g transform="translate(49 4)">
+<text x="1" y="52" font-size="19" font-weight="600" letter-spacing="2.4" fill="#78e7d3">01   /   ORIGINAL REQUEST</text>
+<text x="0" y="111" font-size="36" font-weight="600" letter-spacing="-.7" fill="#fafcff">“A simple overview for a</text>
+<text x="0" y="156" font-size="36" font-weight="600" letter-spacing="-.7" fill="#fafcff">medical imaging paper.”</text>
+<text x="0" y="215" font-size="24" font-weight="600" fill="#ffe0a9">75/100 <tspan fill="#cfdaee" font-weight="400">ambiguity</tspan></text>
+<text x="250" y="215" font-size="23" fill="#cfdaee">6 details missing</text>
+<g transform="translate(2 237)"><rect x="0" width="19" height="8" rx="2.5" fill="#ffd294"/><rect x="24" width="19" height="8" rx="2.5" fill="#ffd294"/><rect x="48" width="19" height="8" rx="2.5" fill="#ffd294"/><rect x="72" width="19" height="8" rx="2.5" fill="#ffd294"/><rect x="96" width="19" height="8" rx="2.5" fill="#ffd294"/><rect x="120" width="19" height="8" rx="2.5" fill="#ffd294"/><rect x="144" width="19" height="8" rx="2.5" fill="#ffd294"/><rect x="168" width="19" height="8" rx="2.5" fill="#ffd294"/><rect x="192" width="19" height="8" rx="2.5" fill="#ffd294"/><rect x="216" width="19" height="8" rx="2.5" fill="#ffd294"/><rect x="240" width="19" height="8" rx="2.5" fill="#ffd294"/><rect x="264" width="19" height="8" rx="2.5" fill="#ffd294"/><rect x="288" width="19" height="8" rx="2.5" fill="#ffd294"/><rect x="312" width="19" height="8" rx="2.5" fill="#ffd294"/><rect x="336" width="19" height="8" rx="2.5" fill="#ffd294"/><rect x="360" width="19" height="8" rx="2.5" fill="#345472"/><rect x="384" width="19" height="8" rx="2.5" fill="#345472"/><rect x="408" width="19" height="8" rx="2.5" fill="#345472"/><rect x="432" width="19" height="8" rx="2.5" fill="#345472"/><rect x="456" width="19" height="8" rx="2.5" fill="#345472"/></g>
+</g>
+<path d="M585 36V268" stroke="#315472" stroke-width="1.5"/>
+<g transform="translate(602 4)">
+<rect x="10" y="67" width="564" height="160" fill="url(#dots)"/>
+<text x="39" y="52" fill="#78e7d3" font-size="19" font-weight="600" letter-spacing="2.4">02   /   REVIEWER’S PLAN</text>
+<text x="541" y="52" text-anchor="end" fill="#c5d7eb" font-size="19">4:3 figure</text>
+<g transform="translate(105 153)">
+<circle r="61" fill="#152944" stroke="#ffffff" stroke-opacity=".2"/>
+<g clip-path="url(#disk)">
+<circle r="57" fill="url(#retina)"/><circle cx="14" cy="2" r="10" fill="#b23630" opacity=".4"/><ellipse cx="-15" cy="4" rx="10" ry="12" fill="#ffd996" opacity=".87"/>
+<g fill="none" stroke="#722d31" stroke-linecap="round" opacity=".76">
+<path d="M-14 4 Q-20 -18 -1 -31 T34 -58" stroke-width="4"/><path d="M-14 4 Q-7 -13 11 -17 T58 -28" stroke-width="3.5"/><path d="M-14 4 Q-6 30 16 34 T46 53" stroke-width="4.8"/><path d="M-14 4 Q-28 -9 -39 -24 T-58 -29" stroke-width="3.2"/><path d="M-14 4 Q-44 21 -45 40" stroke-width="4"/><path d="M-14 4 Q-22 19 -12 40 T-11 57" stroke-width="3"/><path d="M-13 -16 Q-33 -27 -27 -55" stroke-width="2.7"/><path d="M-16 -5 Q-39 -4 -59 -15" stroke-width="2"/><path d="M-15 9 Q4 12 18 17 T56 27" stroke-width="2.3"/><path d="M6 -16 Q20 -25 23 -48" stroke-width="2.3"/><path d="M21 -19 Q40 -12 56 -13" stroke-width="2.4"/><path d="M-6 22 Q8 23 30 28 T57 40" stroke-width="2.1"/><path d="M3 31 Q2 43 -1 59" stroke-width="2.1"/><path d="M-34 19 Q-46 16 -56 20" stroke-width="2.4"/><path d="M-32 -17 Q-48 -16 -54 -13" stroke-width="2.1"/><path d="M-9 -28 Q-6 -40 -12 -57" stroke-width="2.1"/><path d="M30 19 Q48 18 58 9" stroke-width="1.8"/><path d="M-16 27 Q-30 35 -31 50" stroke-width="1.9"/>
+</g></g>
+<text y="95" text-anchor="middle" font-size="23" font-weight="550" fill="#e7f4ff">Fundus</text>
+</g><g transform="translate(292 153)">
+<circle r="61" fill="#152944" stroke="#ffffff" stroke-opacity=".2"/>
+<g clip-path="url(#disk)">
+
+<g fill="none" stroke="#d2fff3" stroke-linecap="round" opacity=".98">
+<path d="M-14 4 Q-20 -18 -1 -31 T34 -58" stroke-width="4"/><path d="M-14 4 Q-7 -13 11 -17 T58 -28" stroke-width="3.5"/><path d="M-14 4 Q-6 30 16 34 T46 53" stroke-width="4.8"/><path d="M-14 4 Q-28 -9 -39 -24 T-58 -29" stroke-width="3.2"/><path d="M-14 4 Q-44 21 -45 40" stroke-width="4"/><path d="M-14 4 Q-22 19 -12 40 T-11 57" stroke-width="3"/><path d="M-13 -16 Q-33 -27 -27 -55" stroke-width="2.7"/><path d="M-16 -5 Q-39 -4 -59 -15" stroke-width="2"/><path d="M-15 9 Q4 12 18 17 T56 27" stroke-width="2.3"/><path d="M6 -16 Q20 -25 23 -48" stroke-width="2.3"/><path d="M21 -19 Q40 -12 56 -13" stroke-width="2.4"/><path d="M-6 22 Q8 23 30 28 T57 40" stroke-width="2.1"/><path d="M3 31 Q2 43 -1 59" stroke-width="2.1"/><path d="M-34 19 Q-46 16 -56 20" stroke-width="2.4"/><path d="M-32 -17 Q-48 -16 -54 -13" stroke-width="2.1"/><path d="M-9 -28 Q-6 -40 -12 -57" stroke-width="2.1"/><path d="M30 19 Q48 18 58 9" stroke-width="1.8"/><path d="M-16 27 Q-30 35 -31 50" stroke-width="1.9"/>
+</g></g>
+<text y="95" text-anchor="middle" font-size="23" font-weight="550" fill="#e7f4ff">Mask</text>
+</g><g transform="translate(479 153)">
+<circle r="61" fill="#152944" stroke="#ffffff" stroke-opacity=".2"/>
+<g clip-path="url(#disk)">
+<circle r="57" fill="url(#retina)"/><circle cx="14" cy="2" r="10" fill="#b23630" opacity=".4"/><ellipse cx="-15" cy="4" rx="10" ry="12" fill="#ffd996" opacity=".87"/>
+<g fill="none" stroke="#6bf2d4" stroke-linecap="round" opacity=".98">
+<path d="M-14 4 Q-20 -18 -1 -31 T34 -58" stroke-width="4"/><path d="M-14 4 Q-7 -13 11 -17 T58 -28" stroke-width="3.5"/><path d="M-14 4 Q-6 30 16 34 T46 53" stroke-width="4.8"/><path d="M-14 4 Q-28 -9 -39 -24 T-58 -29" stroke-width="3.2"/><path d="M-14 4 Q-44 21 -45 40" stroke-width="4"/><path d="M-14 4 Q-22 19 -12 40 T-11 57" stroke-width="3"/><path d="M-13 -16 Q-33 -27 -27 -55" stroke-width="2.7"/><path d="M-16 -5 Q-39 -4 -59 -15" stroke-width="2"/><path d="M-15 9 Q4 12 18 17 T56 27" stroke-width="2.3"/><path d="M6 -16 Q20 -25 23 -48" stroke-width="2.3"/><path d="M21 -19 Q40 -12 56 -13" stroke-width="2.4"/><path d="M-6 22 Q8 23 30 28 T57 40" stroke-width="2.1"/><path d="M3 31 Q2 43 -1 59" stroke-width="2.1"/><path d="M-34 19 Q-46 16 -56 20" stroke-width="2.4"/><path d="M-32 -17 Q-48 -16 -54 -13" stroke-width="2.1"/><path d="M-9 -28 Q-6 -40 -12 -57" stroke-width="2.1"/><path d="M30 19 Q48 18 58 9" stroke-width="1.8"/><path d="M-16 27 Q-30 35 -31 50" stroke-width="1.9"/>
+</g></g>
+<text y="95" text-anchor="middle" font-size="23" font-weight="550" fill="#e7f4ff">Overlay</text>
+</g>
+<path d="M182 153h32m-8 -8l8 8 -8 8M369 153h32m-8 -8l8 8 -8 8" stroke="#80e2d3" stroke-width="2.6" stroke-linecap="round" fill="none"/>
+</g>
+</g>
+</svg>
